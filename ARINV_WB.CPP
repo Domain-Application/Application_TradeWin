@@ -7,6 +7,7 @@
 #include "db_ado.h"
 #include "openrs.h"
 #include "ARINV_UNLOCK.h"
+#include "AutoCountApi.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -25,20 +26,24 @@ CArinvWb::CArinvWb(UINT IDD,DB *pdf, int Idx,CWnd* pParent /*=NULL*/)
 		// NOTE: the ClassWizard will add member initialization here
 	//}}AFX_DATA_INIT
     ExtraButton1 = IDC_BUTTON1;
+    pEinvPage = NULL;
+}
+
+CArinvWb::~CArinvWb()
+{
+    delete pEinvPage;
 }
 
 void CArinvWb::OnCreate_Einv_UI()
 {
-    pPage[1] = NULL;
-
     CRect rcDlgs;
     GetDlgItem(IDC_EINV_FUNCTIONS)->GetWindowRect(rcDlgs);
-    pPage[1] = new CEINV_Functions;
-    VERIFY(pPage[1]->Create(CEINV_Functions::IDD, this));
-    pPage[1]->df = df;
-    pPage[1]->sub = sub;
-    pPage[1]->MoveWindow(rcDlgs);
-    pPage[1]->ShowWindow(SW_SHOW);
+    pEinvPage = new CEINV_Functions;
+    VERIFY(pEinvPage->Create(CEINV_Functions::IDD, this));
+    pEinvPage->df = df;
+    pEinvPage->sub = sub;
+    pEinvPage->MoveWindow(rcDlgs);
+    pEinvPage->ShowWindow(SW_SHOW);
     ScreenToClient(rcDlgs);
 }
 
@@ -60,6 +65,8 @@ BEGIN_MESSAGE_MAP(CArinvWb, CParent)
     //{{AFX_MSG_MAP(CArinvWb)
 	ON_BN_CLICKED(IDC_BUTTON1, OnCreateNewInvoice)
 	ON_BN_CLICKED(IDC_Unlock, OnUnlock)
+	ON_BN_CLICKED(IDC_AC_POST, OnPostAutoCount)
+	ON_BN_CLICKED(IDC_AC_CHECK, OnCheckAutoCount)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -81,6 +88,10 @@ BOOL CArinvWb::IsCannotEdit()
 		waitmsg("This invoice already post to ACC\nModification Not Allow");
 		return TRUE;
     }
+	if(AcIsPosted(df->dat[1], Purchase_Flag)) {
+		waitmsg("This invoice is posted to AutoCount\nModification Not Allow");
+		return TRUE;
+	}
 	/*
 	if(df->dat[IV_STATUS][0]=='1'){
         waitmsg("Already posted to AR! can not be modified");
@@ -96,9 +107,9 @@ BOOL CArinvWb::IsCannotEdit()
 
 void CArinvWb::ShowInformation()
 {   
-	if (pPage[1])
+	if (pEinvPage)
     {
-        pPage[1]->ShowInformation();
+        pEinvPage->ShowInformation();
     }
     ReFreshSubFile();
 	
@@ -114,6 +125,7 @@ void CArinvWb::ShowInformation()
 	double net = SqlValue(str);
 	dtoa(net,txt,9,2);
 	dtodb(net, df, IVWB_AMOUNT);
+	SetDlgItemText(IDC_AC_STATUS, AcStatusText(df->dat[IVWB_INVOICE], Purchase_Flag));
 	//SetDlgItemText(IDC_NETTOTAL,txt);
     CParent::ShowInformation();    
 }
@@ -284,6 +296,10 @@ int delete_arinv_wb(long irec,DB *df,int IdxItem)
         AfxMessageBox(str);
 		return 0;
     }
+	else if(AcIsPosted(df->dat[1], !stricmp(df->name,"apinv_wb"))) {
+		AfxMessageBox("Cannot delete this invoice: it is posted to AutoCount.\nIf it was deleted in AutoCount, press Check AutoCount first.");
+		return 0;
+	}
     else {
         return Delete(irec,df,IdxItem);
     }
@@ -335,6 +351,10 @@ void PurchaseInvoiceWb()
 
 void CArinvWb::OnCreateNewInvoice() 
 {
+    if(AcIsPosted(df->dat[IVWB_INVOICE], Purchase_Flag)) {
+		AfxMessageBox("This invoice is posted to AutoCount, no new line can be added.");
+		return;
+	}
     CString strTable = (Purchase_Flag) ? "DSINV_NOPO" : "DPINV_NOSO";
 
     if(!strcmp(df->dat[IVWB_ACCODE],stkpf.dat[PRO_ACCODE])){
@@ -361,7 +381,7 @@ void CArinvWb::OnCreateNewInvoice()
         lset(sub->dat[VIWB_DO], invwb.dat[1]);
         rset(sub->dat[VIWB_QTY], invwb.dat[4]);
         rset(sub->dat[VIWB_AMOUNT], invwb.dat[5]);
-		lset(sub->dat[GetDbFieldNo(sub,"CLASSIFICATION")], "022");
+		// lset(sub->dat[GetDbFieldNo(sub,"CLASSIFICATION")], "022");
 /* Scale ticket will consider a ticket
 		if(Purchase_Flag) {
 			qd(sub->dat[VIWB_DO],&ds);
@@ -402,8 +422,21 @@ void CArinvWb::OnCreateNewInvoice()
     }
 }
 
+void CArinvWb::OnPostAutoCount()
+{
+	if(SaveMainInformation()==FALSE) return;
+	AcPostInvoice(df->dat[IVWB_INVOICE], Purchase_Flag);
+	ShowInformation();
+}
+
+void CArinvWb::OnCheckAutoCount()
+{
+	AcCheckInvoice(df->dat[IVWB_INVOICE], Purchase_Flag);
+	ShowInformation();
+}
+
 void CArinvWb::OnUnlock()
-{	
+{
 	CARINV_UNLOCK a;
 	a.DoModal();
 	ShowInformation();

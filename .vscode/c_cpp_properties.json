@@ -1,0 +1,53 @@
+{
+    "configurations": [
+        {
+            "name": "Win32 Debug",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "D:/Software/VC98/Include",
+                "D:/Software/VC98/MFC/Include",
+                "D:/Software/VC98/ATL/Include",
+                "D:/Software/VC98/MFC/Src",
+                "\\\\kelvin\\wlib32",
+                "\\\\kelvin\\winlib",
+                "\\\\kelvin\\wtlib32"
+            ],
+            "defines": [
+                "WIN32",
+                "_DEBUG",
+                "_WINDOWS",
+                "_AFXDLL",
+                "_MBCS"
+            ],
+            "compilerPath": "D:/Software/VC98/Bin/CL.EXE",
+            "cStandard": "c89",
+            "cppStandard": "c++03",
+            "intelliSenseMode": "windows-msvc-x86"
+        },
+        {
+            "name": "Win32 Release",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "D:/Software/VC98/Include",
+                "D:/Software/VC98/MFC/Include",
+                "D:/Software/VC98/ATL/Include",
+                "D:/Software/VC98/MFC/Src",
+                "\\\\kelvin\\wlib32",
+                "\\\\kelvin\\winlib",
+                "\\\\kelvin\\wtlib32"
+            ],
+            "defines": [
+                "WIN32",
+                "NDEBUG",
+                "_WINDOWS",
+                "_AFXDLL",
+                "_MBCS"
+            ],
+            "compilerPath": "D:/Software/VC98/Bin/CL.EXE",
+            "cStandard": "c89",
+            "cppStandard": "c++03",
+            "intelliSenseMode": "windows-msvc-x86"
+        }
+    ],
+    "version": 4
+}

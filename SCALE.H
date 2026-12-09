@@ -24,6 +24,10 @@ public:
 	virtual void SetAttribute(int flag,int fld);
     virtual void ReplaceSubGrid(long rec,long irec,CMSFlexGrid *m_grid,DB *sub,int IdxItem);
 	virtual void after_save(int ExistFlag);
+	virtual void OnSubAddNewCompleted();
+	virtual void OnSubModifyCompleted();
+	virtual void OnSubDataCompleted();
+	void UpdateSubtotal();
 	virtual void OnReqitemInitDialog(CDialog *p,int status);
     virtual void OnPrint();
 

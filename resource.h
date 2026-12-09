@@ -676,6 +676,11 @@
 #define IDC_LABEL                       1327
 #define IDC_NT                          1328
 #define IDC_EINV_FUNCTIONS              1329
+#define IDC_DATE                        1330
+#define IDC_REFNO                       1331
+#define IDC_AC_POST                     1332
+#define IDC_AC_CHECK                    1333
+#define IDC_AC_STATUS                   1334
 #define IDR_ACCBAR                      1633
 #define IDR_APBAR                       1634
 #define IDR_TABLEBAR                    1634
@@ -770,7 +775,7 @@
 #define _APS_3D_CONTROLS                     1
 #define _APS_NEXT_RESOURCE_VALUE        535
 #define _APS_NEXT_COMMAND_VALUE         32946
-#define _APS_NEXT_CONTROL_VALUE         1291
+#define _APS_NEXT_CONTROL_VALUE         1292
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

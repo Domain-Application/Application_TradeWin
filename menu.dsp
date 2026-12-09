@@ -120,6 +120,10 @@ SOURCE=.\ARINV_WB.CPP
 # End Source File
 # Begin Source File
 
+SOURCE=.\AutoCountApi.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\AutoInvoice.cpp
 # End Source File
 # Begin Source File
@@ -574,6 +578,10 @@ SOURCE=.\Wpr.cpp
 # Begin Source File
 
 SOURCE=.\ARINV_UNLOCK.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AutoCountApi.h
 # End Source File
 # Begin Source File
 

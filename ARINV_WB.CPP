@@ -395,7 +395,7 @@ void CArinvWb::OnCreateNewInvoice()
         lset(sub->dat[VIWB_DO], invwb.dat[1]);
         rset(sub->dat[VIWB_QTY], invwb.dat[4]);
         rset(sub->dat[VIWB_AMOUNT], invwb.dat[5]);
-		// lset(sub->dat[GetDbFieldNo(sub,"CLASSIFICATION")], "022");
+		lset(sub->dat[GetDbFieldNo(sub,"CLASSIFICATION")], "022");   // 2026-12-18 restored: new lines default to classification 022
 /* Scale ticket will consider a ticket
 		if(Purchase_Flag) {
 			qd(sub->dat[VIWB_DO],&ds);

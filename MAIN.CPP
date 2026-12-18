@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "menu.h"
+#include "AcSyncDlg.h"
 #include "Staff.h"
 #include "ds.h"
 #include <wininet.h>
@@ -131,7 +132,7 @@ void AdminProfileDb(DB *df)
     if(p2.DoModal() != IDOK) return;
 	
 	
-    CStaff p1(df->ID,df,df->f[1].idx & 0x01);
+    CStkProfile p1(df->ID,df,df->f[1].idx & 0x01);
     p1.OneRecordOnly = TRUE;
     p1.DoModal();
 
@@ -389,6 +390,12 @@ int CMenuApp::SubProgram(int key)
 	case M_OTHER*10+6:
         ViewViolation();
         break;		
+	case M_OTHER*10+7:
+        {
+            CAcSyncDlg dlg;
+            dlg.DoModal();
+        }
+        break;
 	case M_STOCK*10+1:
         AdjustmentEntry();
         break;		

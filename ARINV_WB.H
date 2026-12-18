@@ -49,6 +49,7 @@ protected:
 	afx_msg void OnUnlock();
 	afx_msg void OnPostAutoCount();
 	afx_msg void OnCheckAutoCount();
+	afx_msg void OnTestAutoCount();
 	afx_msg void OnDblClickMsflexgrid1();
 	virtual void OnCreate_Einv_UI();
 	virtual BOOL OnInitDialog();

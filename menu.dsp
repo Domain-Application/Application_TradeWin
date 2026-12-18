@@ -336,6 +336,22 @@ SOURCE=.\MainFrm.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MainToolbar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AcSyncDlg.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AcSyncDlg.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\UiTheme.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\menu.cpp
 # End Source File
 # Begin Source File

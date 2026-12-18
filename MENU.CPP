@@ -118,6 +118,35 @@ char *tcompany[20] = {
 		"A9C9DAAA9A795A0AEC1A9AA9DA2AB9ECB9AA0AECCA6AAA",
 };
 CMenuApp theApp;
+//The AutoCount code fields of the customer and product screens are drop lists of the local copy of the AutoCount
+//master (pulled by AcSync.exe, tables from 7. AutoCountSync.sql): the field name is aliased to that table, and the
+//lookup flag 0x80 makes the screen browse it (code in dat[1], name in dat[2] shown in the label beside the field).
+CString CMenuApp::FieldAliasName(DB *df, int fld, const char *szName)
+{
+    static const char *lookup[][2] = {
+        { "AC_DEBTOR_CODE",     "AUTOCOUNT_DEBTOR" },
+        { "AC_CREDITOR_CODE",   "AUTOCOUNT_CREDITOR" },
+        { "AC_CREDIT_TERM",     "AUTOCOUNT_CREDITTERM" },
+        { "AC_SALES_ACCNO",     "AUTOCOUNT_ACCOUNT" },
+        { "AC_PURCHASE_ACCNO",  "AUTOCOUNT_ACCOUNT" },
+        { "AC_PRODUCT_CODE",    "AUTOCOUNT_PRODUCT" },
+        { "AC_LOCATION",        "AUTOCOUNT_LOCATION" },
+    };
+    static int hasRows[sizeof(lookup) / sizeof(lookup[0])];          //0 = not asked yet, 1 = master copy has rows, 2 = empty or missing
+    for(int i = 0; i < sizeof(lookup) / sizeof(lookup[0]); i++) {
+        if(!stricmp(szName, lookup[i][0])) {
+            if(!hasRows[i]) {
+                CString t = lookup[i][1];
+                hasRows[i] = (IsAdoTableExisted(t) && SqlValue("SELECT COUNT(*) FROM dbo." + t) > 0) ? 1 : 2;
+            }
+            if(hasRows[i] != 1) break;                  //no copy yet (account listing is not allowed for the key): plain text field
+            df->f[fld].ext |= 0x80;
+            return CString(lookup[i][1]);
+        }
+    }
+    return CMyApp::FieldAliasName(df, fld, szName);
+}
+
 CMenuApp::CMenuApp()
 {
 	

@@ -94,7 +94,7 @@ IDB_BITMAP5             BITMAP  DISCARDABLE     "res\\bitmap5.bmp"
 // Toolbar
 //
 
-IDR_MAINFRAME TOOLBAR DISCARDABLE  40, 58
+IDR_MAINFRAME TOOLBAR DISCARDABLE  44, 56
 BEGIN
     BUTTON      ID00011
     BUTTON      ID00012
@@ -181,6 +181,7 @@ BEGIN
         MENUITEM "6&3. Operator Information",   ID00063
         MENUITEM "6&4. Reset Database",         ID00064
         MENUITEM "6&5. E-Invoice Profile",      ID00065
+        MENUITEM "6&6. AutoCount Sync",         ID00067
     END
     POPUP "&7. Stock"
     BEGIN
@@ -3762,8 +3763,9 @@ BEGIN
     EDITTEXT        IDC_EDIT19,547,164,60,12,ES_UPPERCASE | ES_AUTOHSCROLL |
                     ES_READONLY | WS_VSCROLL
     PUSHBUTTON      "Post to AutoCount",IDC_AC_POST,770,50,110,14
-    PUSHBUTTON      "Check AutoCount",IDC_AC_CHECK,770,67,110,14
-    LTEXT           "",IDC_AC_STATUS,770,85,150,60
+    PUSHBUTTON      "Refresh",IDC_AC_CHECK,770,67,110,14
+    PUSHBUTTON      "Test connection",IDC_AC_TEST,770,84,110,14
+    LTEXT           "",IDC_AC_STATUS,770,102,150,60
 END
 
 IDD_AROINV_WB DIALOG DISCARDABLE  0, 0, 227, 135
@@ -3869,8 +3871,9 @@ BEGIN
                     0x0,533,178,151,13
     LTEXT           "",IDC_EINV_FUNCTIONS,533,0,148,101
     PUSHBUTTON      "Post to AutoCount",IDC_AC_POST,690,50,110,14
-    PUSHBUTTON      "Check AutoCount",IDC_AC_CHECK,690,67,110,14
-    LTEXT           "",IDC_AC_STATUS,690,85,200,60
+    PUSHBUTTON      "Refresh",IDC_AC_CHECK,690,67,110,14
+    PUSHBUTTON      "Test connection",IDC_AC_TEST,690,84,110,14
+    LTEXT           "",IDC_AC_STATUS,690,102,200,60
 END
 
 IDD_APOINV_WB DIALOG DISCARDABLE  0, 0, 229, 125
@@ -4260,18 +4263,22 @@ BEGIN
     GROUPBOX        "AutoCount",IDC_STATIC,13,260,250,76
     LTEXT           "Debtor Code",IDC_STATIC,20,273,70,10
     EDITTEXT        IDC_EDIT26,95,272,70,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL26,170,274,200,10
     LTEXT           "Creditor Code",IDC_STATIC,20,288,70,10
     EDITTEXT        IDC_EDIT27,95,287,70,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL27,170,289,200,10
     LTEXT           "Credit Term",IDC_STATIC,20,303,70,10
-    EDITTEXT        IDC_EDIT28,95,302,100,12,ES_AUTOHSCROLL | ES_READONLY
+    EDITTEXT        IDC_EDIT28,95,302,100,12,ES_AUTOHSCROLL | ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL28,200,304,170,10
     LTEXT           "Location",IDC_STATIC,20,318,70,10
     EDITTEXT        IDC_EDIT29,95,317,70,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL29,170,319,200,10
 END
 
-IDD_PT DIALOG DISCARDABLE  0, 0, 487, 354
+IDD_PT DIALOG DISCARDABLE  0, 0, 487, 384
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Product Data Entry"
 MENU 256
@@ -4329,15 +4336,18 @@ BEGIN
     GROUPBOX        "Price Adjustment",IDC_STATIC,385,157,89,62
     LTEXT           "Purchase",IDC_STATIC14,392,172,31,10
     LTEXT           "Sales",IDC_STATIC15,392,185,31,10
-    LTEXT           "AC Sales A/C",IDC_STATIC,7,332,70,10
-    EDITTEXT        IDC_EDIT20,82,331,60,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
-    LTEXT           "AC Purchase A/C",IDC_STATIC,150,332,70,10
-    EDITTEXT        IDC_EDIT21,222,331,60,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
-    LTEXT           "AC Product",IDC_STATIC,290,332,55,10
-    EDITTEXT        IDC_EDIT22,350,331,60,12,ES_UPPERCASE | ES_AUTOHSCROLL |
-                    ES_READONLY
+    LTEXT           "AutoCount Sales GLCode",IDC_STATIC,7,327,110,10
+    EDITTEXT        IDC_EDIT20,122,326,80,12,ES_UPPERCASE | ES_AUTOHSCROLL |
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL20,208,328,250,10
+    LTEXT           "AutoCount Purchase GLCode",IDC_STATIC,7,343,110,10
+    EDITTEXT        IDC_EDIT21,122,342,80,12,ES_UPPERCASE | ES_AUTOHSCROLL |
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL21,208,344,250,10
+    LTEXT           "AutoCount Product Code",IDC_STATIC,7,359,110,10
+    EDITTEXT        IDC_EDIT22,122,358,80,12,ES_UPPERCASE | ES_AUTOHSCROLL |
+                    ES_READONLY | WS_VSCROLL
+    LTEXT           "",IDC_LABEL22,208,360,250,10
 END
 
 IDD_DRIVER DIALOG DISCARDABLE  0, 0, 437, 225
@@ -5789,6 +5799,101 @@ BEGIN
     PUSHBUTTON      "SET",IDOK,30,33,85,14
 END
 
+IDD_ACSETTING DIALOG DISCARDABLE  0, 0, 330, 204
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "AutoCount Settings"
+FONT 10, "Tahoma"
+BEGIN
+    LTEXT           "API URL",IDC_STATIC,10,14,80,10
+    EDITTEXT        IDC_ACST_URL,96,12,224,13,ES_AUTOHSCROLL
+    LTEXT           "Account Book ID",IDC_STATIC,10,32,80,10
+    EDITTEXT        IDC_ACST_BOOK,96,30,100,13,ES_AUTOHSCROLL
+    LTEXT           "Key ID",IDC_STATIC,10,50,80,10
+    EDITTEXT        IDC_ACST_KEYID,96,48,224,13,ES_AUTOHSCROLL
+    LTEXT           "API Key",IDC_STATIC,10,68,80,10
+    EDITTEXT        IDC_ACST_APIKEY,96,66,170,13,ES_PASSWORD | ES_AUTOHSCROLL
+    CONTROL         "Show",IDC_ACST_SHOW,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,272,67,48,12
+    LTEXT           "Post start date",IDC_STATIC,10,86,80,10
+    EDITTEXT        IDC_ACST_START,96,84,70,13,ES_AUTOHSCROLL
+    LTEXT           "YYYY-MM-DD. Nothing before this date is posted; empty = nothing is posted.",IDC_STATIC,172,84,150,24
+    LTEXT           "Test doc no prefix",IDC_STATIC,10,110,80,10
+    EDITTEXT        IDC_ACST_PREFIX,96,108,100,13,ES_AUTOHSCROLL
+    LTEXT           "Testing only: put in front of the document no of every posted invoice. Leave empty in production.",IDC_STATIC,202,112,120,30
+    LTEXT           "",IDC_ACST_MODE,10,148,310,26,SS_CENTERIMAGE | WS_BORDER
+    DEFPUSHBUTTON   "OK",IDOK,214,182,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,270,182,50,14
+END
+
+IDD_ACTIMES DIALOG DISCARDABLE  0, 0, 300, 124
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Choose when it runs"
+FONT 10, "Tahoma"
+BEGIN
+    LTEXT           "Run every day at these times (hour:minute, separate with commas):",IDC_STATIC,10,10,280,10
+    EDITTEXT        IDC_ACT_TIMES,10,24,280,13,ES_AUTOHSCROLL
+    LTEXT           "Example: 06:00,12:00,18:00",IDC_STATIC,10,40,280,10
+    LTEXT           "OR run again and again, every",IDC_STATIC,10,60,110,10
+    EDITTEXT        IDC_ACT_MINS,122,58,40,13,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "minutes",IDC_STATIC,168,60,40,10
+    LTEXT           "Fill in only one of the two.",IDC_STATIC,10,78,280,10
+    DEFPUSHBUTTON   "OK",IDOK,184,102,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,240,102,50,14
+END
+
+IDD_ACSYNC DIALOG DISCARDABLE  0, 0, 560, 404
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "AutoCount - send invoices to your accounting program"
+FONT 10, "Tahoma"
+BEGIN
+    LTEXT           "TradeWin can send your invoices to AutoCount for you. Press a button to do it now, or tick Automatic and TradeWin does it by itself. Anything that needs your attention is listed in the bottom half.",IDC_STATIC,10,6,540,22
+    GROUPBOX        "What TradeWin does",IDC_STATIC,7,30,546,168
+    LTEXT           "1. Update customers, suppliers and products from AutoCount",IDC_STATIC,14,44,300,10
+    CONTROL         "Automatic",IDC_ACS_ENABLE1,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,60,52,12
+    COMBOBOX        IDC_ACS_MODE1,70,59,176,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Update now",IDC_ACS_RUN1,254,58,64,14
+    LTEXT           "",IDC_ACS_LAST1,326,46,222,34
+    LTEXT           "2. Send invoices to AutoCount",IDC_STATIC,14,88,300,10
+    CONTROL         "Automatic",IDC_ACS_ENABLE2,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,104,52,12
+    COMBOBOX        IDC_ACS_MODE2,70,103,176,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Send now",IDC_ACS_RUN2,254,102,64,14
+    LTEXT           "",IDC_ACS_LAST2,326,90,222,34
+    LTEXT           "3. Check that the invoices you sent are still in AutoCount",IDC_STATIC,14,132,300,10
+    CONTROL         "Automatic",IDC_ACS_ENABLE3,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,14,148,52,12
+    COMBOBOX        IDC_ACS_MODE3,70,147,176,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Check now",IDC_ACS_RUN3,254,146,64,14
+    LTEXT           "",IDC_ACS_LAST3,326,134,222,34
+    PUSHBUTTON      "Save",IDC_ACS_SAVE,14,177,50,14
+    LTEXT           "Choose how often, tick Automatic, then press Save.",IDC_STATIC,72,180,300,10
+    GROUPBOX        "Invoices",IDC_STATIC,7,202,546,178
+    COMBOBOX        IDC_ACS_FILTER,14,216,180,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Refresh list",IDC_ACS_REFRESH,200,215,56,14
+    LTEXT           "",IDC_ACS_INFO,266,217,282,12
+    CONTROL         "List1",IDC_ACS_LIST,"SysListView32",LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,14,234,532,114
+    PUSHBUTTON      "Send selected invoices again",IDC_ACS_POSTSEL,14,356,118,14
+    LTEXT           "Click an invoice (hold Ctrl or Shift to pick several), then press the button.",IDC_STATIC,140,359,400,10
+    PUSHBUTTON      "How does this work?",IDC_ACS_HELP,7,385,96,14
+    PUSHBUTTON      "Close",IDCANCEL,503,385,50,14
+    // 2026-12-18 added: send every e-invoiced invoice from the post start date to today
+    PUSHBUTTON      "Send all e-invoiced invoices to AutoCount",IDC_ACS_EINVPOST,180,385,200,14
+END
+
+// 2026-12-18 added: From / To dates asked by "Send all e-invoiced invoices to AutoCount"
+IDD_ACEINVRANGE DIALOG DISCARDABLE  0, 0, 240, 104
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Send e-invoiced invoices - choose the dates"
+FONT 10, "Tahoma"
+BEGIN
+    LTEXT           "Send the invoices with a valid e-invoice that are dated:",IDC_STATIC,10,8,220,10
+    LTEXT           "From",IDC_STATIC,10,28,30,10
+    CONTROL         "",IDC_ACER_FROM,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,44,26,84,14
+    LTEXT           "To",IDC_STATIC,10,48,30,10
+    CONTROL         "",IDC_ACER_TO,"SysDateTimePick32",DTS_RIGHTALIGN | WS_TABSTOP,44,46,84,14
+    LTEXT           "",IDC_ACER_NOTE,10,66,220,10
+    DEFPUSHBUTTON   "OK",IDOK,124,84,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,182,84,50,14
+END
+
+
 IDD_UnlockP DIALOG DISCARDABLE  0, 0, 145, 62
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Unlock Period"
@@ -6248,6 +6353,7 @@ BEGIN
     EDITTEXT        IDC_EDIT10,112,270,79,17,ES_AUTOHSCROLL
     LTEXT           "GST DATE",IDC_STATIC,200,273,40,10
     EDITTEXT        IDC_EDIT11,243,270,60,17,ES_AUTOHSCROLL
+    PUSHBUTTON      "AutoCount Settings...",IDC_ACS_SETTING,320,270,105,17
 END
 
 IDD_TAXCODE DIALOG DISCARDABLE  0, 0, 426, 256
@@ -9486,6 +9592,7 @@ BEGIN
     ID00064                 "00064 ==>  System Update"
     ID00065                 "00065 ==>  Reset database"
     ID00066                 "00066 ==>  View Violation"
+    ID00067                 "00067 ==>  AutoCount Sync (schedule, pull master, post, compare)"
     ID00071                 "00071 ==>  Adjustment Data Entry"
     ID00072                 "00072 ==>  Reason Code"
 END

@@ -681,6 +681,7 @@
 #define IDC_AC_POST                     1332
 #define IDC_AC_CHECK                    1333
 #define IDC_AC_STATUS                   1334
+#define IDC_AC_TEST                     1335
 #define IDR_ACCBAR                      1633
 #define IDR_APBAR                       1634
 #define IDR_TABLEBAR                    1634
@@ -767,6 +768,51 @@
 #define ID_BUTTON32925                  32925
 #define ID_BUTTON32938                  32938
 #define ID_BUTTON32939                  32939
+
+#define IDD_ACSETTING                   701
+#define IDD_ACTIMES                     702
+#define IDD_ACSYNC                      700
+#define IDC_ACS_ENABLE1                 1340
+#define IDC_ACS_ENABLE2                 1341
+#define IDC_ACS_ENABLE3                 1342
+#define IDC_ACS_MODE1                   1343
+#define IDC_ACS_MODE2                   1344
+#define IDC_ACS_MODE3                   1345
+#define IDC_ACS_TIME1                   1346
+#define IDC_ACS_TIME2                   1347
+#define IDC_ACS_TIME3                   1348
+#define IDC_ACS_EVERY1                  1349
+#define IDC_ACS_EVERY2                  1350
+#define IDC_ACS_EVERY3                  1351
+#define IDC_ACS_RUN1                    1352
+#define IDC_ACS_RUN2                    1353
+#define IDC_ACS_RUN3                    1354
+#define IDC_ACS_LAST1                   1355
+#define IDC_ACS_LAST2                   1356
+#define IDC_ACS_LAST3                   1357
+#define IDC_ACS_FILTER                  1358
+#define IDC_ACS_REFRESH                 1359
+#define IDC_ACS_LIST                    1360
+#define IDC_ACS_POSTSEL                 1361
+#define IDC_ACS_INFO                    1362
+#define IDC_ACS_SAVE                    1363
+#define IDC_ACS_SETTING                 1364
+#define IDC_ACST_URL                    1365
+#define IDC_ACST_BOOK                   1366
+#define IDC_ACST_KEYID                  1367
+#define IDC_ACST_APIKEY                 1368
+#define IDC_ACST_START                  1369
+#define IDC_ACST_PREFIX                 1370
+#define IDC_ACST_SHOW                   1371
+#define IDC_ACST_MODE                   1372
+#define IDC_ACS_HELP                    1373
+#define IDC_ACT_TIMES                   1374
+#define IDC_ACT_MINS                    1375
+#define IDC_ACS_EINVPOST                1376
+#define IDD_ACEINVRANGE                 703
+#define IDC_ACER_FROM                   1377
+#define IDC_ACER_TO                     1378
+#define IDC_ACER_NOTE                   1379
 
 // Next default values for new objects
 // 

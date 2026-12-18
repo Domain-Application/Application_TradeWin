@@ -67,8 +67,19 @@ BEGIN_MESSAGE_MAP(CArinvWb, CParent)
 	ON_BN_CLICKED(IDC_Unlock, OnUnlock)
 	ON_BN_CLICKED(IDC_AC_POST, OnPostAutoCount)
 	ON_BN_CLICKED(IDC_AC_CHECK, OnCheckAutoCount)
+	ON_BN_CLICKED(IDC_AC_TEST, OnTestAutoCount)
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
+
+// the pop-up shown whenever someone tries to change an invoice that is already in AutoCount
+static void ShowPostedMsg(const char *invoice, BOOL purchase, const char *what)
+{
+	CString m;
+	m.Format("This invoice has already been posted to AutoCount.\n%s\n\n", what);
+	m += AcStatusText(invoice, purchase);
+	m += "\n\nIf it was deleted in AutoCount, press Refresh first. Then it can be changed and posted again.";
+	AfxMessageBox(m, MB_ICONINFORMATION);
+}
 
 BOOL CArinvWb::IsCannotEdit()
 {
@@ -89,7 +100,7 @@ BOOL CArinvWb::IsCannotEdit()
 		return TRUE;
     }
 	if(AcIsPosted(df->dat[1], Purchase_Flag)) {
-		waitmsg("This invoice is posted to AutoCount\nModification Not Allow");
+		ShowPostedMsg(df->dat[1], Purchase_Flag, "It cannot be changed.");
 		return TRUE;
 	}
 	/*
@@ -125,7 +136,10 @@ void CArinvWb::ShowInformation()
 	double net = SqlValue(str);
 	dtoa(net,txt,9,2);
 	dtodb(net, df, IVWB_AMOUNT);
-	SetDlgItemText(IDC_AC_STATUS, AcStatusText(df->dat[IVWB_INVOICE], Purchase_Flag));
+	int refreshed = AcAutoRefresh(df->dat[IVWB_INVOICE], Purchase_Flag);   //quiet check of a posted invoice, skipped when AutoCount is down
+	CString acText = AcStatusText(df->dat[IVWB_INVOICE], Purchase_Flag);
+	if(refreshed < 0) acText += "\r\n(AutoCount cannot be reached now - this is the last known status)";
+	SetDlgItemText(IDC_AC_STATUS, acText);
 	//SetDlgItemText(IDC_NETTOTAL,txt);
     CParent::ShowInformation();    
 }
@@ -297,7 +311,7 @@ int delete_arinv_wb(long irec,DB *df,int IdxItem)
 		return 0;
     }
 	else if(AcIsPosted(df->dat[1], !stricmp(df->name,"apinv_wb"))) {
-		AfxMessageBox("Cannot delete this invoice: it is posted to AutoCount.\nIf it was deleted in AutoCount, press Check AutoCount first.");
+		ShowPostedMsg(df->dat[1], !stricmp(df->name,"apinv_wb"), "It cannot be deleted.");
 		return 0;
 	}
     else {
@@ -352,7 +366,7 @@ void PurchaseInvoiceWb()
 void CArinvWb::OnCreateNewInvoice() 
 {
     if(AcIsPosted(df->dat[IVWB_INVOICE], Purchase_Flag)) {
-		AfxMessageBox("This invoice is posted to AutoCount, no new line can be added.");
+		ShowPostedMsg(df->dat[IVWB_INVOICE], Purchase_Flag, "No new line can be added.");
 		return;
 	}
     CString strTable = (Purchase_Flag) ? "DSINV_NOPO" : "DPINV_NOSO";
@@ -433,6 +447,11 @@ void CArinvWb::OnCheckAutoCount()
 {
 	AcCheckInvoice(df->dat[IVWB_INVOICE], Purchase_Flag);
 	ShowInformation();
+}
+
+void CArinvWb::OnTestAutoCount()
+{
+	AcTestConnection();
 }
 
 void CArinvWb::OnUnlock()

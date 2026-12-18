@@ -37,11 +37,17 @@ public:
 public:
     virtual void OnOpenOtherFiles();
 	virtual void OnClose();
+    virtual void CreateImageList();     //main toolbar images are drawn in MainToolbar.cpp
+    virtual void SetToolBarButton(CToolBar *ToolBar);
+    void FitToolbar(BOOL force);
+    int m_tbImageWidth;
+    CImageList m_tbImages[3];           //normal, hot, disabled
 
 protected:  // control bar embedded members
 // Generated message map functions
 protected:
 	//{{AFX_MSG(CMainFrame)
+	afx_msg void OnSize(UINT nType, int cx, int cy);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

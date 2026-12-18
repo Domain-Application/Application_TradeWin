@@ -30,7 +30,6 @@ void CSpitem::DoDataExchange(CDataExchange* pDX)
     CParent::DoDataExchange(pDX);
 	//{{AFX_DATA_MAP(CSpitem)
 	//}}AFX_DATA_MAP
-	df->m_CannotAdd = TRUE;
 }
 
 BEGIN_MESSAGE_MAP(CSpitem, CParent)

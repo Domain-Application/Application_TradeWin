@@ -6,6 +6,7 @@
 #include "MainFrm.h"
 #include "Staff.h"
 #include "about.h"
+#include "MainToolbar.h"
 #include <io.h>
 
 #ifdef _DEBUG
@@ -22,6 +23,7 @@ IMPLEMENT_DYNCREATE(CMainFrame, CMyFrame)
 
 BEGIN_MESSAGE_MAP(CMainFrame, CMyFrame)
 	//{{AFX_MSG_MAP(CMainFrame)
+	ON_WM_SIZE()
     ON_COMMAND(ID00009, On00001)
 	ON_COMMAND(ID00011, On00001)
     ON_COMMAND(ID00012, On00001)
@@ -67,6 +69,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMyFrame)
     ON_COMMAND(ID00064, On00001)
     ON_COMMAND(ID00065, On00001)
     ON_COMMAND(ID00066, On00001)
+    ON_COMMAND(ID00067, On00001)
     ON_COMMAND(ID00005, On00001)
 	ON_COMMAND(ID00071, On00001)
 	ON_COMMAND(ID00072, On00001)
@@ -98,6 +101,7 @@ END_MESSAGE_MAP()
 
 CMainFrame::CMainFrame()
 {
+	m_tbImageWidth = 0;
 	memset(ProfileHiddenMenu,0,sizeof(ProfileHiddenMenu));
 //    m_System.Format("%s Ver 4.00",title);
 //    m_System.Format("%s Ver 5.00",title);  Include AR,AP
@@ -169,4 +173,45 @@ void CMainFrame::OnClose()
 {
 	if(m_hInstMaster) FreeLibrary(m_hInstMaster);
 	CMyFrame::OnClose();
+}
+
+//Main toolbar images are drawn in code (MainToolbar.cpp), not loaded from res\Toolbar.bmp.
+void CMainFrame::CreateImageList()
+{
+    FitToolbar(TRUE);
+}
+
+void CMainFrame::SetToolBarButton(CToolBar *ToolBar)
+{
+    CMyFrame::SetToolBarButton(ToolBar);
+    if(ToolBar==&m_wndToolBar && m_tbImageWidth) {
+        FitToolbar(TRUE);           //fewer buttons after the user's rights = wider buttons
+        RecalcLayout();
+    }
+}
+
+//Button size follows the window width, so all buttons stay visible maximized and restored.
+void CMainFrame::FitToolbar(BOOL force)
+{
+    if(!m_wndToolBar.GetSafeHwnd()) return;
+    int buttons = 0, extra = 0;
+    for(int i=0; i<m_wndToolBar.GetCount(); i++) {
+        UINT style = m_wndToolBar.GetButtonStyle(i);
+        if(style & TBBS_HIDDEN) continue;
+        buttons++;
+        if(style & TBBS_DROPDOWN) extra += 14;
+    }
+    CRect rc;
+    GetClientRect(rc);
+    int w = MainToolbarImageWidth(rc.Width(), buttons, extra);
+    if(w==m_tbImageWidth && !force) return;
+    m_tbImageWidth = w;
+    app->m_ToolbarWidth = w;
+    MainToolbarApply(m_wndToolBar, w, m_tbImages);
+}
+
+void CMainFrame::OnSize(UINT nType, int cx, int cy)
+{
+    if(nType!=SIZE_MINIMIZED && m_tbImageWidth) FitToolbar(FALSE);     //before RecalcLayout in the base
+    CMyFrame::OnSize(nType, cx, cy);
 }

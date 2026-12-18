@@ -19,6 +19,7 @@ class CArinvWb : public CParent
 // Construction
 public:
     CArinvWb(UINT IDD,DB *pdf,int Idx,CWnd* pParent = NULL);   // standard constructor
+	virtual ~CArinvWb();
 	virtual void ShowInitFrame();
     virtual void ReplaceSubGrid(long rec,long irec,CMSFlexGrid *m_grid,DB *sub,int IdxItem);
 	virtual void ShowInformation();
@@ -46,10 +47,13 @@ protected:
     //{{AFX_MSG(CArinvWb)
 	afx_msg void OnCreateNewInvoice();
 	afx_msg void OnUnlock();
+	afx_msg void OnPostAutoCount();
+	afx_msg void OnCheckAutoCount();
+	afx_msg void OnTestAutoCount();
 	afx_msg void OnDblClickMsflexgrid1();
 	virtual void OnCreate_Einv_UI();
 	virtual BOOL OnInitDialog();
-	CEINV_Functions *pPage[1];
+	CEINV_Functions *pEinvPage;	// e-invoice panel; was pPage[1] on a 1-element array (out of bounds)
 	DECLARE_EVENTSINK_MAP()
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()

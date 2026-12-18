@@ -825,6 +825,7 @@ public:
     virtual int SubProgram(int key);
 	virtual void SetDBNodeNo();
 	virtual void SetDBRelations();
+	virtual CString FieldAliasName(DB *df, int fld, const char *szName);   //AutoCount drop lists
 	//Account Syste
 	BOOL RptResetFiles(const CString m_CrystalReportName,const CString repname,CString &newname);
 	CString ConfirmCrystalTableFile(char *FieldName,CString m_CrystalReportName);

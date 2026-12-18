@@ -395,14 +395,37 @@ void CScale::after_save(int ExistFlag)
 	else{
 		flagNew = FALSE;
 	}*/
-	CString strSQL, sub_db;
+	UpdateSubtotal();
+	ShowInformation();
+}
+
+void CScale::UpdateSubtotal()
+{
+	CString strSQL;
 	if (!strcmp(df->name, "SCALE"))
 	{
 		strSQL.Format("Update %s set SUBTOTAL = (SELECT SUM(AMT) FROM %s where TICKET = '%s') where ticket = '%s'", df->name, sub->name, df->dat[1], df->dat[1]);
 		RunSql(strSQL);
 	}
+}
 
-	ShowInformation();
+// Sub-table add/edit/delete must refresh SUBTOTAL even when main Save is not pressed
+void CScale::OnSubAddNewCompleted()
+{
+	UpdateSubtotal();
+	CParent::OnSubAddNewCompleted();
+}
+
+void CScale::OnSubModifyCompleted()
+{
+	UpdateSubtotal();
+	CParent::OnSubModifyCompleted();
+}
+
+void CScale::OnSubDataCompleted()
+{
+	UpdateSubtotal();
+	CParent::OnSubDataCompleted();
 }
 
 // 20230717
